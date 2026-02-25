@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C++ тренажер | Клавогонки</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: #004482;
+            background: white;
+            padding: 2px 8px;
+            border-radius: 5px;
+            margin-left: 5px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 30px;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav-links a.active {
+            background: #004482;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.05);
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat-label {
+            color: #a0a0a0;
+            font-size: 0.9em;
+        }
+
+        .stat-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #004482;
+        }
+
+        .typing-area {
+            background: #1e1e2e;
+            border-radius: 15px;
+            padding: 40px;
+            border: 2px solid #2d2d3a;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;  /* ВАЖНО */
+        }
+
+        .code-line {
+            font-family: 'Courier New', monospace;
+            font-size: 1.8em;
+            line-height: 1.6;
+            color: #d4d4d4;
+            white-space: nowrap;
+            overflow-x: auto;
+            padding: 20px 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #2d2d3a;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            scroll-behavior: smooth;
+        }
+
+        .chars-container {
+            display: inline-flex;
+            font-size: 1.2em;
+        }
+
+        .char {
+            display: inline-block;
+            transition: all 0.1s;
+            padding: 0 1px;
+        }
+
+        .char.passed {
+            color: #4a4a5e;
+        }
+
+        .char.current {
+            color: white;
+            background: #004482;
+            border-radius: 3px;
+            transform: scale(1.1);
+        }
+
+        .char.future {
+            color: #d4d4d4;
+        }
+
+        .char.error {
+            background: #ff4444;
+            color: white;
+            border-radius: 3px;
+        }
+
+        .hidden-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: default;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .position-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #2d2d3a;
+            color: #a0a0a0;
+            font-size: 0.9em;
+        }
+
+        .next-chars {
+            display: flex;
+            gap: 10px;
+        }
+
+        .next-char {
+            background: #2d2d3a;
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: white;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+            height: 4px;
+            background: #2d2d3a;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #004482, #0099e5);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .errors-count {
+            color: #ff4444;
+            font-weight: bold;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+            position: relative;  
+            z-index: 2;         
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            position: relative;  
+            z-index: 3;        
+        }
+
+        .btn-primary {
+            background: #004482;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0055a5;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid #004482;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0,68,130,0.3);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="logo">⌨️ Клавогонки <span>C++</span></a>
+        <div class="nav-links">
+            <a href="/">Главная</a>
+            <a href="/cpp" class="active">C++</a>
+            <a href="/c">C</a>
+            <a href="/go">Go</a>
+            <a href="/python">Python</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="stat-label">Скорость:</span>
+                <span class="stat-value" id="speed">0</span>
+                <span>зн/мин</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Точность:</span>
+                <span class="stat-value" id="accuracy">100</span>
+                <span>%</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Ошибки:</span>
+                <span class="stat-value errors-count" id="errors">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Время:</span>
+                <span class="stat-value" id="time">00:00</span>
+            </div>
+        </div>
+
+        <div class="typing-area">
+            <div class="code-line" id="code-line">
+                <div class="chars-container" id="chars-container"></div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+
+            <div class="position-indicator">
+                <div class="info">
+                    Символ <span id="current-pos">0</span> из <span id="total-chars">0</span>
+                </div>
+                <div class="next-chars" id="next-chars"></div>
+            </div>
+
+            <input type="text" class="hidden-input" id="hidden-input" autofocus>
+        </div>
+
+        <div class="buttons">
+            <button class="btn btn-primary" id="new-text">Новый текст</button>
+            <button class="btn btn-secondary" id="reset">Сбросить</button>
+        </div>
+    </div>
+
+    <script>
+        console.log('JS загружен!');
+        
+        const cppCode = [
+            // Ключевые слова и операторы
+            'if else for while do switch case break continue return',
+            'int float double char string bool void auto',
+            'class struct public private protected virtual static const',
+            'true false nullptr new delete try catch throw',
+            'namespace using template typename typedef enum union',
+            'extern register volatile mutable explicit operator',
+            'sizeof nullptr_t dynamic_cast static_cast const_cast reinterpret_cast',
+
+            // Операторы
+            '+= == -= *= /= %= && || ! = != < > <= >= ++ -- -> ::',
+            'template<class T> typename T::iterator vector<int> map<string int>',
+            'make_pair push_back pop_back',
+            
+            // Базовые конструкции
+            'int main() { int x = 42; float y = 3.14f; double z = 3.14; char c = \'A\';',
+            'string s = "Hello"; bool flag = true;',
+            
+            // Условия и циклы
+            'if (x > 0) { cout << "x is positive" << endl; } else { cout << "x is negative" << endl; }',
+            'for (int i = 0; i < 10; i++) { cout << i << " "; }',
+            'while (x < 50) { x += 5; }',
+            'do { x--; } while (x > 30);',
+            'switch (x) { case 42: break; default: break; }',
+            
+            // Исключения
+            'try { throw runtime_error("error"); } catch (exception& e) { cout << e.what() << endl; }',
+            
+            // Классы и структуры
+            'class MyClass { public: MyClass() {} virtual ~MyClass() {} private: int data; };',
+            'struct MyStruct { int a; int b; };',
+            'namespace MyNamespace { void func() {} }',
+            
+            // Шаблоны
+            'template<typename T> T max(T a, T b) { return (a > b) ? a : b; }',
+            'typedef vector<int> IntVector;',
+            'enum Color { RED, GREEN, BLUE };',
+            'union Data { int i; float f; };',
+            
+            // Спецификаторы
+            'auto result = max(10, 20);',
+            'const int MAX_SIZE = 100;',
+            'static int counter = 0;',
+            'extern int globalVar;',
+            'register int fastVar;',
+            'volatile int hardwareReg;',
+            'mutable int cache;',
+            
+            // Конструкторы и приведение
+            'explicit MyClass(int x) : data(x) {}',
+            'operator int() { return data; }',
+            
+            // Указатели и память
+            'int* ptr = new int(5); delete ptr;',
+            'vector<int> vec = {1, 2, 3}; vec.push_back(4); vec.pop_back();',
+            
+            // Итераторы
+            'for (auto it = vec.begin(); it != vec.end(); ++it) { cout << *it << " "; }',
+            
+            // Ссылки
+            'int& ref = x; int&& rref = 42; const int& cref = x;',
+            
+            // Массивы и указатели
+            'int arr[5] = {1, 2, 3, 4, 5}; int* p = arr; p += 2; cout << *p << endl;',
+            
+            // Арифметика
+            'int a = 10; int b = 20;',
+            'int c = a + b; int d = a - b; int e = a * b; int f = a / b; int g = a % b;',
+            
+            // Сравнения
+            'bool eq = (a == b); bool neq = (a != b);',
+            'bool lt = (a < b); bool gt = (a > b);',
+            'bool lte = (a <= b); bool gte = (a >= b);',
+            
+            // Логические операции
+            'bool andOp = (a > 0) && (b > 0);',
+            'bool orOp = (a > 0) || (b > 0);',
+            'bool notOp = !(a > 0);',
+            
+            // Присваивание с операцией
+            'a += 5; a -= 3; a *= 2; a /= 4; a %= 2;',
+            
+            // Прагмы и директивы
+            '#pragma once',
+            '#ifndef HEADER_H #define HEADER_H #endif',
+            '#error "This is an error"',
+            '#line 42 "file.cpp"',
+            '#pragma pack(push, 1) struct PackedStruct { char c; int i; }; #pragma pack(pop)',
+            '#define MAX(x, y) ((x) > (y) ? (x) : (y))',
+            '#ifdef DEBUG #define LOG(x) cout << x << endl #else #define LOG(x) #endif',
+            '#undef MAX',
+            '#if __cplusplus >= 201703L cout << "C++17 or later" << endl; #endif'
+        ];
+
+        function tokenizeCode(code) {
+            const tokens = [];
+            for (let i = 0; i < code.length; i++) {
+                tokens.push({
+                    char: code[i],
+                    type: 'plain'
+                });
+            }
+            return tokens;
+        }
+
+        const fullText = cppCode.join(' ');
+        let tokens = tokenizeCode(fullText);
+        let currentIndex = 0;
+        let errors = 0;
+        let startTime = null;
+        let timerInterval = null;
+
+        function render() {
+            const container = document.getElementById('chars-container');
+            const codeLine = document.getElementById('code-line');
+            const progress = document.getElementById('progress');
+            const speedEl = document.getElementById('speed');
+            const accuracyEl = document.getElementById('accuracy');
+            const errorsEl = document.getElementById('errors');
+            const currentPosEl = document.getElementById('current-pos');
+            const totalCharsEl = document.getElementById('total-chars');
+            const nextCharsEl = document.getElementById('next-chars');
+            
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            tokens.forEach((token, index) => {
+                const span = document.createElement('span');
+                span.className = `char ${token.type}`;
+                
+                if (index < currentIndex) {
+                    span.classList.add('passed');
+                } else if (index === currentIndex) {
+                    span.classList.add('current');
+                } else {
+                    span.classList.add('future');
+                }
+                
+                if (token.char === ' ') {
+                    span.innerHTML = '&nbsp;';
+                } else {
+                    span.textContent = token.char;
+                }
+                
+                container.appendChild(span);
+            });
+            
+            const percent = (currentIndex / tokens.length) * 100;
+            if (progress) progress.style.width = percent + '%';
+            
+            if (currentPosEl) currentPosEl.textContent = currentIndex;
+            if (totalCharsEl) totalCharsEl.textContent = tokens.length;
+            if (errorsEl) errorsEl.textContent = errors;
+            
+            const totalTyped = currentIndex + errors;
+            const accuracy = totalTyped > 0 ? Math.round((currentIndex / totalTyped) * 100) : 100;
+            if (accuracyEl) accuracyEl.textContent = accuracy;
+            
+            if (startTime && speedEl) {
+                const minutes = (Date.now() - startTime) / 60000;
+                const speed = Math.round((currentIndex / 5) / minutes);
+                speedEl.textContent = speed || 0;
+            }
+            
+            if (nextCharsEl) {
+                nextCharsEl.innerHTML = '';
+                for (let i = 1; i <= 5; i++) {
+                    const nextIndex = currentIndex + i;
+                    if (nextIndex < tokens.length) {
+                        const nextChar = tokens[nextIndex].char;
+                        const span = document.createElement('span');
+                        span.className = 'next-char';
+                        span.textContent = nextChar === ' ' ? '␣' : nextChar;
+                        nextCharsEl.appendChild(span);
+                    }
+                }
+            }
+            
+            setTimeout(() => {
+                const currentChar = document.querySelector('.char.current');
+                if (currentChar && codeLine) {
+                    const containerWidth = codeLine.clientWidth;
+                    const charOffset = currentChar.offsetLeft;
+                    const scrollPos = charOffset - containerWidth / 2 + currentChar.clientWidth / 2;
+                    
+                    codeLine.scrollTo({
+                        left: Math.max(0, scrollPos),
+                        behavior: 'smooth'
+                    });
+                }
+            }, 10);
+        }
+
+        const hiddenInput = document.getElementById('hidden-input');
+        if (hiddenInput) {
+            hiddenInput.addEventListener('input', function(e) {
+                if (!startTime && e.target.value.length > 0) {
+                    startTime = Date.now();
+                    startTimer();
+                }
+                
+                const lastChar = e.target.value[e.target.value.length - 1];
+                
+                if (lastChar && currentIndex < tokens.length) {
+                    const expectedChar = tokens[currentIndex].char;
+                    
+                    if (lastChar === expectedChar) {
+                        currentIndex++;
+                        if (currentIndex === tokens.length) {
+                            finish();
+                        }
+                    } else {
+                        errors++;
+                        
+                        const currentChar = document.querySelector('.char.current');
+                        if (currentChar) {
+                            currentChar.classList.add('error');
+                            setTimeout(() => {
+                                currentChar.classList.remove('error');
+                            }, 200);
+                        }
+                    }
+                    
+                    e.target.value = '';
+                }
+                
+                render();
+            });
+
+            hiddenInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' || e.key === 'Delete') {
+                    e.preventDefault();
+                }
+            });
+        }
+
+        function startTimer() {
+            const timeEl = document.getElementById('time');
+            if (!timeEl) return;
+            
+            timerInterval = setInterval(() => {
+                if (startTime) {
+                    const seconds = Math.floor((Date.now() - startTime) / 1000);
+                    const mins = Math.floor(seconds / 60);
+                    const secs = seconds % 60;
+                    timeEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+
+        function finish() {
+            clearInterval(timerInterval);
+            alert(`🎉 Поздравляем! Текст завершен!\nСкорость: ${document.getElementById('speed').textContent} зн/мин\nТочность: ${document.getElementById('accuracy').textContent}%\nОшибок: ${errors}`);
+        }
+
+        const resetBtn = document.getElementById('reset');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function(e) {
+                e.stopPropagation(); 
+                currentIndex = 0;
+                errors = 0;
+                startTime = null;
+                clearInterval(timerInterval);
+                document.getElementById('time').textContent = '00:00';
+                if (hiddenInput) {
+                    hiddenInput.value = '';
+                    hiddenInput.focus();
+                }
+                render();
+            });
+        }
+
+        const newTextBtn = document.getElementById('new-text');
+        if (newTextBtn) {
+            newTextBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                alert('Загрузка нового текста...');
+            });
+        }
+
+        const typingArea = document.querySelector('.typing-area');
+        if (typingArea) {
+            typingArea.addEventListener('click', function(e) {
+                if (!e.target.closest('.btn')) {
+                    hiddenInput.focus();
+                }
+            });
+        }
+
+        if (document.getElementById('chars-container')) {
+            render();
+            if (hiddenInput) hiddenInput.focus();
+        }
+    </script>
+</body>
+</html>

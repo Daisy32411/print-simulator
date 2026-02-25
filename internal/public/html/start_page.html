@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Клавогонки | Выбор языка</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: white;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        
+        .subtitle {
+            color: #a0a0a0;
+            font-size: 1.2em;
+            margin-bottom: 50px;
+        }
+        
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        
+        .card.cpp {
+            background: linear-gradient(135deg, #004482, #0099e5);
+        }
+        
+        .card.c {
+            background: linear-gradient(135deg, #555555, #888888);
+        }
+        
+        .card.go {
+            background: linear-gradient(135deg, #00ADD8, #00c8ff);
+        }
+        
+        .card.python {
+            background: linear-gradient(135deg, #306998, #FFD43B);
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.2),
+                transparent
+            );
+            transition: left 0.5s ease;
+        }
+        
+        .card:hover::before {
+            left: 100%;
+        }
+        
+        .card-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));
+        }
+        
+        .card-title {
+            color: white;
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        
+        .card-description {
+            color: rgba(255,255,255,0.9);
+            font-size: 1em;
+            margin-bottom: 20px;
+        }
+        
+        .card-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.3);
+        }
+        
+        .stat {
+            color: white;
+            font-size: 0.9em;
+        }
+        
+        .stat span {
+            display: block;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 1000px) {
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .floating-shapes {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .shape {
+            position: absolute;
+            background: rgba(255,255,255,0.03);
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-shapes">
+        <div class="shape" style="width: 300px; height: 300px; top: -150px; right: -150px;"></div>
+        <div class="shape" style="width: 200px; height: 200px; bottom: -100px; left: -100px;"></div>
+    </div>
+
+    <div class="container">
+        <h1>🚀 Клавогонки</h1>
+        <p class="subtitle">Выбери язык программирования и начни печатать!</p>
+        
+        <div class="cards-grid">
+            <!-- C++ -->
+            <div class="card cpp" onclick="window.location.href='/cpp'">
+                <div class="card-icon">⚡</div>
+                <div class="card-title">C++</div>
+                <div class="card-description">
+                    Быстрый и мощный<br>
+                    Идеально для системного программирования
+                </div>
+                <div class="card-stats">
+                    <div class="stat"><span>42</span> упражнения</div>
+                    <div class="stat"><span>5</span> уровней</div>
+                </div>
+            </div>
+            
+            <!-- C -->
+            <div class="card c" onclick="window.location.href='/c'">
+                <div class="card-icon">🔧</div>
+                <div class="card-title">C</div>
+                <div class="card-description">
+                    Классика программирования<br>
+                    Основа основ
+                </div>
+                <div class="card-stats">
+                    <div class="stat"><span>36</span> упражнений</div>
+                    <div class="stat"><span>4</span> уровня</div>
+                </div>
+            </div>
+            
+            <!-- Go -->
+            <div class="card go" onclick="window.location.href='/go'">
+                <div class="card-icon">🐹</div>
+                <div class="card-title">Go</div>
+                <div class="card-description">
+                    Простота и эффективность<br>
+                    Отлично для backend'а
+                </div>
+                <div class="card-stats">
+                    <div class="stat"><span>38</span> упражнений</div>
+                    <div class="stat"><span>4</span> уровня</div>
+                </div>
+            </div>
+            
+            <!-- Python -->
+            <div class="card python" onclick="window.location.href='/python'">
+                <div class="card-icon">🐍</div>
+                <div class="card-title">Python</div>
+                <div class="card-description">
+                    Для начинающих и профи<br>
+                    Универсальный язык
+                </div>
+                <div class="card-stats">
+                    <div class="stat"><span>45</span> упражнений</div>
+                    <div class="stat"><span>6</span> уровней</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>

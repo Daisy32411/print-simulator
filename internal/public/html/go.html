@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C++ тренажер | Клавогонки</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: #004482;
+            background: white;
+            padding: 2px 8px;
+            border-radius: 5px;
+            margin-left: 5px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 30px;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav-links a.active {
+            background: #004482;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.05);
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat-label {
+            color: #a0a0a0;
+            font-size: 0.9em;
+        }
+
+        .stat-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #004482;
+        }
+
+        .typing-area {
+            background: #1e1e2e;
+            border-radius: 15px;
+            padding: 40px;
+            border: 2px solid #2d2d3a;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;  /* ВАЖНО */
+        }
+
+        .code-line {
+            font-family: 'Courier New', monospace;
+            font-size: 1.8em;
+            line-height: 1.6;
+            color: #d4d4d4;
+            white-space: nowrap;
+            overflow-x: auto;
+            padding: 20px 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #2d2d3a;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            scroll-behavior: smooth;
+        }
+
+        .chars-container {
+            display: inline-flex;
+            font-size: 1.2em;
+        }
+
+        .char {
+            display: inline-block;
+            transition: all 0.1s;
+            padding: 0 1px;
+        }
+
+        .char.passed {
+            color: #4a4a5e;
+        }
+
+        .char.current {
+            color: white;
+            background: #004482;
+            border-radius: 3px;
+            transform: scale(1.1);
+        }
+
+        .char.future {
+            color: #d4d4d4;
+        }
+
+        .char.error {
+            background: #ff4444;
+            color: white;
+            border-radius: 3px;
+        }
+
+        .hidden-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: default;
+            pointer-events: none; 
+            z-index: 1;
+        }
+
+        .position-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #2d2d3a;
+            color: #a0a0a0;
+            font-size: 0.9em;
+        }
+
+        .next-chars {
+            display: flex;
+            gap: 10px;
+        }
+
+        .next-char {
+            background: #2d2d3a;
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: white;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+            height: 4px;
+            background: #2d2d3a;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #004482, #0099e5);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .errors-count {
+            color: #ff4444;
+            font-weight: bold;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+            position: relative;
+            z-index: 2;  
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            position: relative; 
+            z-index: 3;        
+        }
+
+        .btn-primary {
+            background: #004482;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0055a5;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid #004482;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0,68,130,0.3);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="logo">⌨️ Клавогонки <span>Golang</span></a>
+        <div class="nav-links">
+            <a href="/">Главная</a>
+            <a href="/cpp">C++</a>
+            <a href="/c">C</a>
+            <a href="/go" class="active">Go</a>
+            <a href="/python">Python</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="stat-label">Скорость:</span>
+                <span class="stat-value" id="speed">0</span>
+                <span>зн/мин</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Точность:</span>
+                <span class="stat-value" id="accuracy">100</span>
+                <span>%</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Ошибки:</span>
+                <span class="stat-value errors-count" id="errors">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Время:</span>
+                <span class="stat-value" id="time">00:00</span>
+            </div>
+        </div>
+
+        <div class="typing-area">
+            <div class="code-line" id="code-line">
+                <div class="chars-container" id="chars-container"></div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+
+            <div class="position-indicator">
+                <div class="info">
+                    Символ <span id="current-pos">0</span> из <span id="total-chars">0</span>
+                </div>
+                <div class="next-chars" id="next-chars"></div>
+            </div>
+
+            <input type="text" class="hidden-input" id="hidden-input" autofocus>
+        </div>
+
+        <div class="buttons">
+            <button class="btn btn-primary" id="new-text">Новый текст</button>
+            <button class="btn btn-secondary" id="reset">Сбросить</button>
+        </div>
+    </div>
+
+    <script>
+        console.log('JS загружен!');
+        
+    const goCode = [
+        // Ключевые слова
+        'package import func main var const type struct interface map',
+        'if else for range switch case default fallthrough break continue',
+        'return go defer goto select chan go func select',
+        'true false iota nil append make new close len cap copy',
+        'panic recover complex real imag',
+
+        // Типы данных
+        'int int8 int16 int32 int64 uint uint8 uint16 uint32 uint64',
+        'float32 float64 complex64 complex128 byte rune string bool',
+        'error uintptr any comparable',
+
+        // Операторы
+        ':= = += -= *= /= %= &= |= ^= <<= >>= &^=',
+        '== != < > <= >= && || <- ++ --',
+        '+ - * / % & | ^ << >> &^',
+        
+        // Базовые конструкции
+        'package main',
+        'import "fmt"',
+        'import "errors"',
+        'import "sync"',
+        'import "time"',
+        'import "strconv"',
+        'import "strings"',
+        
+        // main функция
+        'func main() { fmt.Println("Hello, World!") }',
+        
+        // Переменные
+        'var x int = 42',
+        'var y = 3.14',
+        'z := "hello"',
+        'var a, b int = 1, 2',
+        'var ( name string age int )',
+        
+        // Константы
+        'const Pi = 3.14159',
+        'const ( StatusOK = 200 StatusNotFound = 404 )',
+        
+        // Условия
+        'if x > 0 { fmt.Println("positive") }',
+        'if err != nil { return err }',
+        'if v := compute(); v < 0 { return }',
+        
+        'if x > 0 { fmt.Println("positive") } else { fmt.Println("negative") }',
+        
+        'if x > 10 { fmt.Println(">10") } else if x > 5 { fmt.Println(">5") } else { fmt.Println("<=5") }',
+        
+        // Структуры
+        'type Person struct { Name string Age int }',
+        'p := Person{Name: "Alice", Age: 30}',
+        'p := Person{"Bob", 25}',
+        'p.Name = "Charlie"',
+        'pp := &p',
+        'pp.Age = 31',
+        
+        // Методы
+        'func (p Person) String() string { return p.Name }',
+        'func (p *Person) SetAge(age int) { p.Age = age }',
+        
+        // Интерфейсы
+        'type Stringer interface { String() string }',
+        'var s Stringer = Person{"Alice", 30}',
+        'type empty interface {}',
+        'var i interface{} = "hello"',
+        'v, ok := i.(string)',
+        'switch v := i.(type) { case string: fmt.Println(v) }',
+        
+        // Функции
+        'func add(a int, b int) int { return a + b }',
+        'func add(a, b int) int { return a + b }',
+        'func swap(a, b int) (int, int) { return b, a }',
+        'func split(sum int) (x, y int) { x = sum / 2 y = sum - x return }',
+        'func variadic(nums ...int) int { return len(nums) }',
+        'func() { fmt.Println("anonymous") }()',
+        
+        // Замыкания
+        'adder := func() func(int) int { sum := 0 return func(x int) int { sum += x return sum } }()',
+        
+        // Указатели
+        'var p *int',
+        'i := 42',
+        'p = &i',
+        '*p = 21',
+        
+        // Отложенные вызовы (defer)
+        'defer fmt.Println("world")',
+        'defer file.Close()',
+        'defer func() { if r := recover(); r != nil { fmt.Println(r) } }()',
+        
+        // Горутины и каналы
+        'go func() { fmt.Println("goroutine") }()',
+        'ch := make(chan int)',
+        'ch <- 42',
+        'value := <-ch',
+        'close(ch)',
+        'v, ok := <-ch',
+        'for v := range ch { }',
+        'select { case v := <-ch1: fmt.Println(v) case <-ch2: fmt.Println("timeout") default: }',
+        'ch := make(chan int, 10)',
+        
+        // Пакет sync
+        'var mu sync.Mutex',
+        'mu.Lock()',
+        'mu.Unlock()',
+        'var wg sync.WaitGroup',
+        'wg.Add(1)',
+        'wg.Done()',
+        'wg.Wait()',
+        'var once sync.Once',
+        'once.Do(func() { fmt.Println("once") })',
+        'var pool sync.Pool',
+        'pool.Put(obj)',
+        'obj := pool.Get()',
+        
+        // Пакет time
+        'now := time.Now()',
+        't := time.Date(2024, 12, 25, 12, 0, 0, 0, time.UTC)',
+        'time.Sleep(100 * time.Millisecond)',
+        'timer := time.NewTimer(1 * time.Second)',
+        'ticker := time.NewTicker(1 * time.Second)',
+        
+        // Пакет fmt
+        'fmt.Print("hello")',
+        'fmt.Printf("%s %d", name, age)',
+        'fmt.Println("hello", "world")',
+        's := fmt.Sprintf("age: %d", age)',
+        'fmt.Errorf("error: %s", msg)',
+        
+        // Пакет errors
+        'err := errors.New("something went wrong")',
+        'err = fmt.Errorf("failed: %w", err)',
+        'errors.Is(err, os.ErrNotExist)',
+        'var pathError *os.PathError errors.As(err, &pathError)',
+    ];
+
+        function tokenizeCode(code) {
+            const tokens = [];
+            for (let i = 0; i < code.length; i++) {
+                tokens.push({
+                    char: code[i],
+                    type: 'plain'
+                });
+            }
+            return tokens;
+        }
+
+        const fullText = goCode.join(' ');
+        let tokens = tokenizeCode(fullText);
+        let currentIndex = 0;
+        let errors = 0;
+        let startTime = null;
+        let timerInterval = null;
+
+        function render() {
+            const container = document.getElementById('chars-container');
+            const codeLine = document.getElementById('code-line');
+            const progress = document.getElementById('progress');
+            const speedEl = document.getElementById('speed');
+            const accuracyEl = document.getElementById('accuracy');
+            const errorsEl = document.getElementById('errors');
+            const currentPosEl = document.getElementById('current-pos');
+            const totalCharsEl = document.getElementById('total-chars');
+            const nextCharsEl = document.getElementById('next-chars');
+            
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            tokens.forEach((token, index) => {
+                const span = document.createElement('span');
+                span.className = `char ${token.type}`;
+                
+                if (index < currentIndex) {
+                    span.classList.add('passed');
+                } else if (index === currentIndex) {
+                    span.classList.add('current');
+                } else {
+                    span.classList.add('future');
+                }
+                
+                if (token.char === ' ') {
+                    span.innerHTML = '&nbsp;';
+                } else {
+                    span.textContent = token.char;
+                }
+                
+                container.appendChild(span);
+            });
+            
+            const percent = (currentIndex / tokens.length) * 100;
+            if (progress) progress.style.width = percent + '%';
+            
+            if (currentPosEl) currentPosEl.textContent = currentIndex;
+            if (totalCharsEl) totalCharsEl.textContent = tokens.length;
+            if (errorsEl) errorsEl.textContent = errors;
+            
+            const totalTyped = currentIndex + errors;
+            const accuracy = totalTyped > 0 ? Math.round((currentIndex / totalTyped) * 100) : 100;
+            if (accuracyEl) accuracyEl.textContent = accuracy;
+            
+            if (startTime && speedEl) {
+                const minutes = (Date.now() - startTime) / 60000;
+                const speed = Math.round((currentIndex / 5) / minutes);
+                speedEl.textContent = speed || 0;
+            }
+            
+            if (nextCharsEl) {
+                nextCharsEl.innerHTML = '';
+                for (let i = 1; i <= 5; i++) {
+                    const nextIndex = currentIndex + i;
+                    if (nextIndex < tokens.length) {
+                        const nextChar = tokens[nextIndex].char;
+                        const span = document.createElement('span');
+                        span.className = 'next-char';
+                        span.textContent = nextChar === ' ' ? '␣' : nextChar;
+                        nextCharsEl.appendChild(span);
+                    }
+                }
+            }
+            
+            setTimeout(() => {
+                const currentChar = document.querySelector('.char.current');
+                if (currentChar && codeLine) {
+                    const containerWidth = codeLine.clientWidth;
+                    const charOffset = currentChar.offsetLeft;
+                    const scrollPos = charOffset - containerWidth / 2 + currentChar.clientWidth / 2;
+                    
+                    codeLine.scrollTo({
+                        left: Math.max(0, scrollPos),
+                        behavior: 'smooth'
+                    });
+                }
+            }, 10);
+        }
+
+        const hiddenInput = document.getElementById('hidden-input');
+        if (hiddenInput) {
+            hiddenInput.addEventListener('input', function(e) {
+                if (!startTime && e.target.value.length > 0) {
+                    startTime = Date.now();
+                    startTimer();
+                }
+                
+                const lastChar = e.target.value[e.target.value.length - 1];
+                
+                if (lastChar && currentIndex < tokens.length) {
+                    const expectedChar = tokens[currentIndex].char;
+                    
+                    if (lastChar === expectedChar) {
+                        currentIndex++;
+                        if (currentIndex === tokens.length) {
+                            finish();
+                        }
+                    } else {
+                        errors++;
+                        
+                        const currentChar = document.querySelector('.char.current');
+                        if (currentChar) {
+                            currentChar.classList.add('error');
+                            setTimeout(() => {
+                                currentChar.classList.remove('error');
+                            }, 200);
+                        }
+                    }
+                    
+                    e.target.value = '';
+                }
+                
+                render();
+            });
+
+            hiddenInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' || e.key === 'Delete') {
+                    e.preventDefault();
+                }
+            });
+        }
+
+        function startTimer() {
+            const timeEl = document.getElementById('time');
+            if (!timeEl) return;
+            
+            timerInterval = setInterval(() => {
+                if (startTime) {
+                    const seconds = Math.floor((Date.now() - startTime) / 1000);
+                    const mins = Math.floor(seconds / 60);
+                    const secs = seconds % 60;
+                    timeEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+
+        function finish() {
+            clearInterval(timerInterval);
+            alert(`🎉 Поздравляем! Текст завершен!\nСкорость: ${document.getElementById('speed').textContent} зн/мин\nТочность: ${document.getElementById('accuracy').textContent}%\nОшибок: ${errors}`);
+        }
+
+        const resetBtn = document.getElementById('reset');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function(e) {
+                e.stopPropagation(); 
+                currentIndex = 0;
+                errors = 0;
+                startTime = null;
+                clearInterval(timerInterval);
+                document.getElementById('time').textContent = '00:00';
+                if (hiddenInput) {
+                    hiddenInput.value = '';
+                    hiddenInput.focus();
+                }
+                render();
+            });
+        }
+
+        const newTextBtn = document.getElementById('new-text');
+        if (newTextBtn) {
+            newTextBtn.addEventListener('click', function(e) {
+                e.stopPropagation(); 
+                alert('Загрузка нового текста...');
+            });
+        }
+
+        const typingArea = document.querySelector('.typing-area');
+        if (typingArea) {
+            typingArea.addEventListener('click', function(e) {
+                if (!e.target.closest('.btn')) {
+                    hiddenInput.focus();
+                }
+            });
+        }
+
+        if (document.getElementById('chars-container')) {
+            render();
+            if (hiddenInput) hiddenInput.focus();
+        }
+    </script>
+</body>
+</html>
